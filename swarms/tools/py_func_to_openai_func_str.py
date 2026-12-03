@@ -17,6 +17,7 @@ from typing import (
 
 from pydantic import BaseModel, Field
 from pydantic.version import VERSION as PYDANTIC_VERSION
+from pydantic_core import to_jsonable_python
 from typing_extensions import Annotated, Literal, get_args, get_origin
 
 from swarms.utils.docstring_parser import parse
@@ -293,8 +294,7 @@ def get_parameter_json_schema(
 
     schema = type2schema(v)
     if k in default_values:
-        dv = default_values[k]
-        schema["default"] = dv
+        schema["default"] = to_jsonable_python(default_values[k])
 
     schema["description"] = type2description(k, v)
 

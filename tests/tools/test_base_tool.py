@@ -1,3 +1,4 @@
+import enum
 import json
 from typing import Optional
 
@@ -8,6 +9,9 @@ from swarms.tools.base_tool import (
     BaseTool,
     ToolDocumentationError,
     ToolTypeHintError,
+)
+from swarms.tools.py_func_to_openai_func_str import (
+    get_openai_function_schema_from_func,
 )
 
 
@@ -131,6 +135,25 @@ def test_func_to_dict_leaves_out_star_args_and_kwargs():
 
     assert params["properties"].keys() == {"query"}
     assert params["required"] == ["query"]
+
+
+class Color(enum.Enum):
+    RED = "red"
+    BLUE = "blue"
+
+
+def paint(color: Color = Color.RED) -> str:
+    return color.value
+
+
+def test_tool_schema_writes_an_enum_default_as_its_value():
+    schema = get_openai_function_schema_from_func(
+        paint, description="Paint something."
+    )
+    color = schema["function"]["parameters"]["properties"]["color"]
+
+    assert color["default"] in color["enum"]
+    assert json.loads(json.dumps(schema)) == schema
 
 
 def test_convert_tool_into_openai_schema_uses_docstring_sections():
