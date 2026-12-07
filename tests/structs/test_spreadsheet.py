@@ -453,7 +453,7 @@ def test_csv_rows_take_agent_loader_columns_and_agent_defaults(
 
 
 def test_load_from_nonexistent_csv(temp_workspace):
-    """Test loading from non-existent CSV file."""
+    """Test loading from a non-existent CSV file raises."""
     agent = Agent(
         agent_name="test_agent",
         system_prompt="Test prompt",
@@ -466,10 +466,22 @@ def test_load_from_nonexistent_csv(temp_workspace):
         load_path="nonexistent_file.csv",
     )
 
-    # Error is caught and logged, not raised
-    swarm._load_from_csv()
-    # Should still have the original agent
+    with pytest.raises(FileNotFoundError):
+        swarm._load_from_csv()
     assert len(swarm.agents) == 1
+
+
+def test_load_from_csv_without_agent_rows_raises(
+    tmp_path, temp_workspace
+):
+    """A CSV that yields no agent configurations fails the run."""
+    csv_path = tmp_path / "agents.csv"
+    csv_path.write_text("agent_name,task\n")
+
+    swarm = SpreadSheetSwarm(load_path=str(csv_path))
+
+    with pytest.raises(ValueError):
+        swarm.load_from_csv()
 
 
 def test_save_to_csv_creates_file(temp_workspace):
