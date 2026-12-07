@@ -138,19 +138,20 @@ class SpreadSheetSwarm:
             Exception: If load_path cannot be read or parsed.
             ValueError: If the CSV yields no agent configurations.
         """
-        self.agents.extend(
-            AgentLoader().load_agents_from_csv(self.load_path)
+        loaded_agents = AgentLoader().load_agents_from_csv(
+            self.load_path
         )
+        if not loaded_agents:
+            raise ValueError(
+                "No agent configurations were loaded from "
+                f"{self.load_path}. Check its header has agent_name "
+                "and task columns and at least one valid row."
+            )
+
+        self.agents.extend(loaded_agents)
         with open(self.load_path, newline="") as file:
             for row in csv.DictReader(file):
                 self.agent_tasks[row["agent_name"]] = row["task"]
-
-        if not self.agent_tasks:
-            raise ValueError(
-                "No agent configurations were loaded from "
-                f"{self.load_path}. Check the file exists and its "
-                "header has agent_name and task columns."
-            )
 
         logger.info(f"Loaded {len(self.agents)} agent configurations")
 

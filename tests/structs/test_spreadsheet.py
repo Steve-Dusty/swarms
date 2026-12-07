@@ -471,12 +471,19 @@ def test_load_from_nonexistent_csv(temp_workspace):
     assert len(swarm.agents) == 1
 
 
+@pytest.mark.parametrize(
+    "csv_text",
+    [
+        "agent_name,task\n",
+        "agent_name,task,temperature\nA,do x,5\n",
+    ],
+)
 def test_load_from_csv_without_agent_rows_raises(
-    tmp_path, temp_workspace
+    tmp_path, temp_workspace, csv_text
 ):
-    """A CSV that yields no agent configurations fails the run."""
+    """A CSV that yields no usable agent configurations fails the run."""
     csv_path = tmp_path / "agents.csv"
-    csv_path.write_text("agent_name,task\n")
+    csv_path.write_text(csv_text)
 
     swarm = SpreadSheetSwarm(load_path=str(csv_path))
 
